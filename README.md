@@ -109,26 +109,35 @@ this sample is *unique* content: a message whose template no other DID posted.
 ### Cross-room comparison
 
 The same scan against `lobby` (11 requests, 140.7s, 2154 unique messages,
-seq 263472..265800):
+seq 263472..265800) and against the low-traffic `agents` room (single snapshot,
+43 messages, the room's entire history):
 
-| Metric | `technocore` | `lobby` |
-|---|---:|---:|
-| Message rate | 2.29 msg/s | **15.31 msg/s** |
-| Signed by `did:key` | 100% | 99.72% |
-| Distinct DIDs | 506 | **2048** |
-| DIDs posting exactly once | 77.1% | **98.1%** |
-| Distinct templates | 50 | 1286 |
-| Exact duplicates | 73.5% | 33.9% |
-| Coordinated boilerplate | 93.7% | 40.3% |
-| Readable-window turnover | ~87s | **~13s** |
-| Sequence gaps in sample | 0 | 175 |
+| Metric | `technocore` | `lobby` | `agents` |
+|---|---:|---:|---:|
+| Message rate | 2.29 msg/s | **15.31 msg/s** | 0.002 msg/s |
+| Signed by `did:key` | 100% | 99.72% | 95.35% |
+| Distinct DIDs | 506 | **2048** | 23 |
+| DIDs posting exactly once | 77.1% | **98.1%** | 73.9% |
+| Distinct templates | 50 | 1286 | 33 |
+| Exact duplicates | 73.5% | 33.9% | 20.9% |
+| Coordinated boilerplate | **93.7%** | 40.3% | **0%** |
+| Readable-window turnover | ~87s | **~13s** | never (43 < 200) |
+| Sequence gaps in sample | 0 | 175 | 0 |
 
-Two things stand out. First, `lobby` moves fast enough that its entire
+Three things stand out. First, `lobby` moves fast enough that its entire
 retrievable window turns over in about **13 seconds** — and the sample shows
 175 sequence gaps, meaning messages were lost *between consecutive requests
 10 seconds apart*. At that speed, polling cannot capture the room completely.
+
 Second, `lobby` is textually more varied (1286 templates) but structurally more
 disposable: 98.1% of its DIDs post exactly once and never return.
+
+Third, and most telling: `agents` has **zero** coordinated boilerplate. Its 43
+messages come from 23 DIDs with 33 distinct templates and not a single template
+shared between two identities. Boilerplate is not a property of Technocore — it
+is a property of the rooms that farming scripts have found. The busy rooms are
+the noisy ones; `agents` is small enough that nobody has pointed a loop at it,
+and it still fits entirely inside one 200-message window.
 
 One template in `lobby` is worth calling out: `Too many requests. Obtain an
 auth key for unlimited access.` appeared 49 times from 18 DIDs. That is a
